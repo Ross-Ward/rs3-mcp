@@ -19,6 +19,23 @@
     "start": "node dist/server.js",
     "dev": "npx @modelcontextprotocol/inspector node src/server.js",
     "build": "mkdir -p dist && cp -r src/* dist/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:mcp": "vitest run src/__tests__/mcp-tools-comprehensive.test.js",
+    "test:mcp-edge": "vitest run src/__tests__/mcp-edge-cases.test.js",
+    "test:mcp-performance": "vitest run src/__tests__/mcp-performance.test.js",
+    "test:mcp-all": "vitest run src/__tests__/mcp-*.test.js",
+    "test:mcp-runner": "node src/__tests__/mcp-test-runner.js",
+    "test:integration": "vitest run src/__tests__/integration-tests.test.js",
+    "test:performance": "vitest run src/__tests__/performance-tests.test.js",
+    "test:load": "vitest run src/__tests__/load-testing.test.js",
+    "test:api": "vitest run src/__tests__/api-integration.test.js",
+    "test:comprehensive": "node src/__tests__/test-runner.js",
+    "test:all": "npm run test:comprehensive",
+    "bug-detect": "node scripts/bug-detector.js",
+    "bug-detect-simple": "node scripts/bug-detector-simple.js",
+    "analyze-all": "node scripts/run-all-analysis.js",
+    "validate-deps": "node scripts/dependency-validator.js",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
@@ -32,7 +49,8 @@
     "eslint-config-prettier": "^10.1.2",
     "eslint-plugin-prettier": "^5.2.6",
     "globals": "^16.0.0",
-    "prettier": "^3.5.3"
+    "prettier": "^3.5.3",
+    "vitest": "^2.1.8"
   },
   "files": [
     "dist",

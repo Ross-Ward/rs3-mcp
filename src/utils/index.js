@@ -1,5 +1,12 @@
 import Fuse from 'fuse.js';
 
+// Re-export all utilities
+export * from './validators.js';
+export * from './formatters.js';
+export { default as apiClient } from './apiClient.js';
+export { default as cache } from './cache.js';
+export * from './apiEndpoints.js';
+
 /**
  * Performs a fuzzy search using Fuse.js.
  * @param {Array} items - The array of items to search through.

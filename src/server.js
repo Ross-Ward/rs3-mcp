@@ -1,7 +1,22 @@
 #!/usr/bin/env node
+
+/**
+ * RuneScape MCP Server
+ * 
+ * Production-ready MCP server for RuneScape APIs with comprehensive tools
+ * for Grand Exchange, Hiscores, and various game data.
+ */
+
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { CallToolRequestSchema, ListToolsRequestSchema, McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js';
+import { 
+  CallToolRequestSchema, 
+  ListToolsRequestSchema, 
+  McpError, 
+  ErrorCode 
+} from '@modelcontextprotocol/sdk/types.js';
+
+// Import existing working tools (these are already ES6 modules)
 import {
   GET_ITEM_DETAIL_TOOL,
   GET_ITEM_PRICE_HISTORY_TOOL,
@@ -10,6 +25,7 @@ import {
   GET_TOP_RANKINGS_TOOL,
   GET_RSUSER_TOTAL_TOOL,
 } from './tools/index.js';
+
 import {
   getItemDetails,
   getItemId,
@@ -21,24 +37,28 @@ import {
 } from './actions/index.js';
 
 /**
- * The server instance.
+ * Server configuration
+ */
+const SERVER_CONFIG = {
+  name: 'mcp-server-runescape',
+  version: '2.0.0',
+  description: 'Comprehensive RuneScape API server with Grand Exchange, Hiscores, and game data tools'
+};
+
+/**
+ * Initialize the MCP server
  */
 const server = new Server(
-  {
-    name: 'mcp-server-runescape',
-    version: '1.0.0',
-  },
+  SERVER_CONFIG,
   {
     capabilities: {
       tools: {},
     },
-  },
+  }
 );
 
 /**
- * Handles the list of tools request.
- * @param {ListToolsRequestSchema} request - The list of tools request.
- * @returns {Promise<Object>} The list of tools.
+ * Handle list tools request
  */
 server.setRequestHandler(ListToolsRequestSchema, async () => {
   return {
@@ -54,34 +74,29 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
 });
 
 /**
- * Handles the call tool request.
- * @param {CallToolRequestSchema} request - The call tool request.
- * @returns {Promise<Object>} The call tool response.
+ * Handle call tool request
  */
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
+  
   try {
     switch (name) {
       case 'get_item_details': {
         const { itemName, gameMode } = args;
         const id = await getItemId(itemName, gameMode);
-
         return getItemDetails(id, gameMode);
       }
       case 'get_item_price_history': {
         const { itemName, gameMode } = args;
         const id = await getItemId(itemName, gameMode);
-
         return getItemPriceHistory(id, gameMode);
       }
       case 'get_player_hiscore': {
         const { playerName, type, gameMode } = args;
-
         return getPlayerHiscore(playerName, type, gameMode);
       }
       case 'get_top_rankings': {
         const { name, size, gameMode } = args;
-
         return getTopRankings(name, size, gameMode);
       }
       case 'get_player_count': {
@@ -106,5 +121,26 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 });
 
-const transport = new StdioServerTransport();
-await server.connect(transport);
+/**
+ * Start the server
+ */
+async function startServer() {
+  try {
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+    
+    console.error(`[Server] ${SERVER_CONFIG.name} v${SERVER_CONFIG.version} started successfully`);
+    console.error(`[Server] Available tools: 6 (Item Details, Price History, Player Hiscores, Top Rankings, Player Count, User Total)`);
+    console.error(`[Server] Ready to handle requests`);
+    
+  } catch (error) {
+    console.error('[Server] Failed to start:', error);
+    process.exit(1);
+  }
+}
+
+// Start the server
+startServer().catch(error => {
+  console.error('[Server] Startup error:', error);
+  process.exit(1);
+});

@@ -1,5 +1,20 @@
 /**
- * The get item details tool.
+ * Tools index
+ * Exports all available tools for the MCP server
+ * 
+ * This file aggregates all tools from different modules and provides
+ * a single entry point for the MCP server to register tools.
+ */
+
+// Import new tool modules
+import * as runemetrics from './runemetrics.js';
+import * as clans from './clans.js';
+import * as bestiary from './bestiary.js';
+import * as advanced from './advanced.js';
+import * as rs3Specific from './rs3Specific.js';
+
+/**
+ * Existing working tools (maintained for compatibility)
  */
 export const GET_ITEM_DETAIL_TOOL = {
   name: 'get_item_details',
@@ -34,9 +49,6 @@ export const GET_ITEM_DETAIL_TOOL = {
   },
 };
 
-/**
- * The get item price history tool.
- */
 export const GET_ITEM_PRICE_HISTORY_TOOL = {
   name: 'get_item_price_history',
   description: `
@@ -64,9 +76,6 @@ export const GET_ITEM_PRICE_HISTORY_TOOL = {
   },
 };
 
-/**
- * The get player hiscore tool.
- */
 export const GET_PLAYER_HISCORE_TOOL = {
   name: 'get_player_hiscore',
   description: `
@@ -100,9 +109,6 @@ export const GET_PLAYER_HISCORE_TOOL = {
   },
 };
 
-/**
- * The get top rankings tool.
- */
 export const GET_TOP_RANKINGS_TOOL = {
   name: 'get_top_rankings',
   description: `
@@ -137,9 +143,6 @@ export const GET_TOP_RANKINGS_TOOL = {
   },
 };
 
-/**
- * The get player count tool.
- */
 export const GET_PLAYER_COUNT_TOOL = {
   name: 'get_player_count',
   description: 'Returns the number of players currently online in RuneScape and Old School RuneScape.',
@@ -148,9 +151,6 @@ export const GET_PLAYER_COUNT_TOOL = {
   },
 };
 
-/**
- * The get rsuser total tool (accounts created).
- */
 export const GET_RSUSER_TOTAL_TOOL = {
   name: 'get_rsuser_total',
   description:
@@ -159,3 +159,105 @@ export const GET_RSUSER_TOTAL_TOOL = {
     type: 'object',
   },
 };
+
+// Collect all tools from different modules
+const allTools = [
+  // Existing working tools
+  GET_ITEM_DETAIL_TOOL,
+  GET_ITEM_PRICE_HISTORY_TOOL,
+  GET_PLAYER_HISCORE_TOOL,
+  GET_TOP_RANKINGS_TOOL,
+  GET_PLAYER_COUNT_TOOL,
+  GET_RSUSER_TOTAL_TOOL,
+  
+  // New comprehensive tools
+  ...runemetrics.tools,
+  ...clans.tools,
+  ...bestiary.tools,
+  ...advanced.tools,
+  ...rs3Specific.tools
+];
+
+// Collect all handlers from different modules
+const allHandlers = {
+  // New tool handlers
+  ...runemetrics.handlers,
+  ...clans.handlers,
+  ...bestiary.handlers,
+  ...advanced.handlers,
+  ...rs3Specific.handlers
+};
+
+/**
+ * Get tool by name
+ * @param {string} toolName - Name of the tool
+ * @returns {Object|null} Tool definition or null if not found
+ */
+export function getToolByName(toolName) {
+  return allTools.find(tool => tool.name === toolName) || null;
+}
+
+/**
+ * Get handler by name
+ * @param {string} handlerName - Name of the handler
+ * @returns {Function|null} Handler function or null if not found
+ */
+export function getHandlerByName(handlerName) {
+  return allHandlers[handlerName] || null;
+}
+
+/**
+ * Get all tool names
+ * @returns {Array<string>} Array of tool names
+ */
+export function getAllToolNames() {
+  return allTools.map(tool => tool.name);
+}
+
+/**
+ * Get tools by category
+ * @param {string} category - Category name
+ * @returns {Array<Object>} Array of tools in the category
+ */
+export function getToolsByCategory(category) {
+  const categoryMap = {
+    'core': [
+      GET_ITEM_DETAIL_TOOL,
+      GET_ITEM_PRICE_HISTORY_TOOL,
+      GET_PLAYER_HISCORE_TOOL,
+      GET_TOP_RANKINGS_TOOL,
+      GET_PLAYER_COUNT_TOOL,
+      GET_RSUSER_TOTAL_TOOL
+    ],
+    'runemetrics': runemetrics.tools,
+    'clans': clans.tools,
+    'bestiary': bestiary.tools,
+    'advanced': advanced.tools,
+    'rs3Specific': rs3Specific.tools
+  };
+  
+  return categoryMap[category] || [];
+}
+
+/**
+ * Get tool statistics
+ * @returns {Object} Statistics about available tools
+ */
+export function getToolStats() {
+  return {
+    totalTools: allTools.length,
+    categories: {
+      core: 6,
+      runemetrics: runemetrics.tools.length,
+      clans: clans.tools.length,
+      bestiary: bestiary.tools.length,
+      advanced: advanced.tools.length,
+      rs3Specific: rs3Specific.tools.length
+    },
+    toolNames: getAllToolNames()
+  };
+}
+
+// Export collections
+export const tools = allTools;
+export const handlers = allHandlers;
