@@ -1,3 +1,5 @@
+![mcp-server-runescape](./public/banner.svg)
+
 # 🎮 RS3-MCP - Professional RuneScape Automation Server
 
 A production-ready implementation of the **Model Context Protocol (MCP)**, providing AI agents (like Claude and ChatGPT) with high-fidelity tools to interact with the **RuneScape 3** and **OSRS** ecosystems.

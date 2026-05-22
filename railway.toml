@@ -1,0 +1,6 @@
+[build]
+nixpacks_config_filename = "nixpacks.toml"
+
+[deploy]
+start_command = "node index.js"
+restart_policy_type = "on_failure"
